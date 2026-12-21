@@ -20,14 +20,14 @@ val testsuite =
         flatten nested |> Expect.equalTo [0, 1, 2]
       end),
 
-    test "flattens a nested array"
+    test "flattens a nested list"
       (fn _ => let
         val nested = List [List [List []]]
       in
         flatten nested |> Expect.equalTo []
       end),
 
-    test "flattens array with just integers present"
+    test "flattens list with just integers present"
       (fn _ => let
         val nested = List [
           Elem 1,
@@ -56,7 +56,7 @@ val testsuite =
         flatten nested |> Expect.equalTo [0, 2, 2, 3, 8, 100, 4, 50, ~2]
       end),
 
-    test "5 level nesting with multiple nested arrays"
+    test "5 level nesting with multiple nested lists"
       (fn _ => let
         val nested = List [
           Elem 1,
@@ -76,28 +76,28 @@ val testsuite =
         flatten nested |> Expect.equalTo [1, 2, 3, 4, 5, 6, 7, 8]
       end),
 
-    test "null values are omitted from the final result"
+    test "Empty values are omitted from the final result"
       (fn _ => let
         val nested = List [Elem 1, Elem 2, Empty]
       in
         flatten nested |> Expect.equalTo [1, 2]
       end),
 
-    test "consecutive null values at the front of the array are omitted from the final result"
+    test "consecutive Empty values at the front of the list are omitted from the final result"
       (fn _ => let
         val nested = List [Empty, Empty, Elem 3]
       in
         flatten nested |> Expect.equalTo [3]
       end),
 
-    test "consecutive null values in the middle of the array are omitted from the final result"
+    test "consecutive Empty values in the middle of the list are omitted from the final result"
       (fn _ => let
         val nested = List [Elem 1, Empty, Empty, Elem 4]
       in
         flatten nested |> Expect.equalTo [1, 4]
       end),
 
-    test "4 level nested array with null values"
+    test "4 level nested list with Empty values"
       (fn _ => let
         val nested = List [
           Elem 0,
@@ -115,7 +115,7 @@ val testsuite =
         flatten nested |> Expect.equalTo [0, 2, 2, 3, 8, 100, ~2]
       end),
 
-    test "all values in nested array are null"
+    test "all values in nested list are Empty"
       (fn _ => let
         val nested = List [
           Empty,

@@ -20,6 +20,7 @@ List [{% for item in value %}{{ nested(item) }}{{ ", " if not loop.last }}{% end
 {%- endif %}
 {% endmacro %}
 {% call(case) m.suite() %}
+{% set case = dict(case, description=case.description | replace("array", "list") | replace("null", "Empty")) %}
 {% call m.test(case) %}
 let
   val nested = {{ nested(case.input.array) | indent(2) }}
