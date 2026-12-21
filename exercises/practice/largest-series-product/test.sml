@@ -34,7 +34,6 @@ val testsuite =
       (fn _ => largestProduct ("99099", 3) |> Expect.equalTo 0),
 
     test "rejects span longer than string length"
-      (* "span must not exceed string length" *)
       (fn _ => (fn _ => largestProduct ("123", 4)) |> Expect.anyError),
 
     test "reports 1 for empty string and empty product (0 span)"
@@ -44,7 +43,6 @@ val testsuite =
       (fn _ => largestProduct ("123", 0) |> Expect.equalTo 1),
 
     test "rejects empty string and nonzero span"
-      (* "span must not exceed string length" *)
       (fn _ => (fn _ => largestProduct ("", 1)) |> Expect.anyError),
 
     test "rejects invalid character in digits"

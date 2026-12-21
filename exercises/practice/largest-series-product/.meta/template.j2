@@ -1,0 +1,12 @@
+{% import "macros.j2" as m with context %}
+{# A span longer than the string may raise any exception: a solution need not check for it explicitly. #}
+{% call(case) m.suite() %}
+{% set call = "largestProduct " ~ [case.input.digits, case.input.span] | sml_tuple %}
+{% if case is error and case.error == "span must not exceed string length" %}
+{% call m.test(case) %}
+(fn _ => {{ call }}) |> Expect.anyError
+{% endcall %}
+{% else %}
+{{ m.expect(case, call) }}
+{% endif %}
+{% endcall %}

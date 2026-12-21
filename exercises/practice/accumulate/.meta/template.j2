@@ -1,0 +1,12 @@
+{% import "macros.j2" as m with context %}
+{# The canonical accumulators are pseudocode; these are their SML equivalents. #}
+{% set accumulators = {
+  "(x) => x": "fn x => x",
+  "(x) => x * x": "fn x => x * x",
+  "(x) => upcase(x)": "String.map Char.toUpper",
+  "(x) => reverse(x)": "implode o rev o explode",
+  '(x) => accumulate(["1", "2", "3"], (y) => x + y)': 'fn x => accumulate (fn y => x ^ y, ["1", "2", "3"])',
+} %}
+{% call(case) m.suite() %}
+{{ m.expect(case, "accumulate (" ~ accumulators[case.input.accumulator] ~ ", " ~ case.input.list | sml ~ ")") }}
+{% endcall %}

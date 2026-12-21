@@ -1,0 +1,44 @@
+{% import "macros.j2" as m with context %}
+{#
+  A test's result is its last expression, so a check followed by ";" would be discarded.
+  A test of successful operations names each item it reads, and checks them all at the end.
+  A test that ends with a failing operation checks that it raises BufferEmpty or BufferFull.
+#}
+{% macro run(op) %}
+{% if op.operation == "clear" %}
+CircularBuffer.clear buf
+{%- elif op.operation == "read" %}
+CircularBuffer.read buf
+{%- else %}
+CircularBuffer.{{ op.operation }} buf {{ op.item | sml }}
+{%- endif %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{% set operations = case.input.operations %}
+{% set last = operations | last %}
+{% call m.test(case) %}
+let
+  val buf = CircularBuffer.create {{ case.input.capacity | sml }}
+{% if last.get("should_succeed", true) %}
+{% set reads = operations | selectattr("operation", "equalto", "read") | list %}
+{% set count = namespace(read=0) %}
+{% for op in operations %}
+{% if op.operation == "read" %}
+{% set count.read = count.read + 1 %}
+  val r{{ count.read }} = {{ run(op) }}
+{% else %}
+  val _ = {{ run(op) }}
+{% endif %}
+{% endfor %}
+in
+  [{% for op in reads %}r{{ loop.index }}{{ ", " if not loop.last }}{% endfor %}] |> Expect.equalTo {{ reads | map(attribute="expected") | list | sml }}
+{% else %}
+in
+{% for op in operations[:-1] %}
+  {{ run(op) }};
+{% endfor %}
+  (fn _ => {{ run(last) }}) |> Expect.error CircularBuffer.Buffer{{ "Empty" if last.operation == "read" else "Full" }}
+{% endif %}
+end
+{% endcall %}
+{% endcall %}
