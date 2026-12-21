@@ -1,5 +1,3 @@
-(* version 1.5.0 *)
-
 use "testlib.sml";
 use "anagram.sml";
 

@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% set key = "{a = " ~ case.input.key.a | sml ~ ", b = " ~ case.input.key.b | sml ~ "}" %}
+{{ m.expect(case, case.property ~ " (" ~ key ~ ", " ~ case.input.phrase | sml ~ ")") }}
+{% endcall %}

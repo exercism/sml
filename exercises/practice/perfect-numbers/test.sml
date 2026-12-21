@@ -1,7 +1,5 @@
-(* version 1.1.0 *)
-
-use "perfect-numbers.sml";
 use "testlib.sml";
+use "perfect-numbers.sml";
 
 infixr |>
 fun x |> f = f x

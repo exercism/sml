@@ -8,71 +8,71 @@ val testsuite =
   describe "triangle" [
     describe "equilateral triangle" [
       test "all sides are equal"
-        (fn _ => equilateral [2.0, 2.0, 2.0] |> Expect.equalTo true),
+        (fn _ => equilateral [2.0, 2.0, 2.0] |> Expect.truthy),
 
       test "any side is unequal"
-        (fn _ => equilateral [2.0, 3.0, 2.0] |> Expect.equalTo false),
+        (fn _ => equilateral [2.0, 3.0, 2.0] |> Expect.falsy),
 
       test "no sides are equal"
-        (fn _ => equilateral [5.0, 4.0, 6.0] |> Expect.equalTo false),
+        (fn _ => equilateral [5.0, 4.0, 6.0] |> Expect.falsy),
 
       test "all zero sides is not a triangle"
-        (fn _ => equilateral [0.0, 0.0, 0.0] |> Expect.equalTo false),
+        (fn _ => equilateral [0.0, 0.0, 0.0] |> Expect.falsy),
 
       test "sides may be floats"
-        (fn _ => equilateral [0.5, 0.5, 0.5] |> Expect.equalTo true)
+        (fn _ => equilateral [0.5, 0.5, 0.5] |> Expect.truthy)
     ],
 
     describe "isosceles triangle" [
       test "last two sides are equal"
-        (fn _ => isosceles [3.0, 4.0, 4.0] |> Expect.equalTo true),
+        (fn _ => isosceles [3.0, 4.0, 4.0] |> Expect.truthy),
 
       test "first two sides are equal"
-        (fn _ => isosceles [4.0, 4.0, 3.0] |> Expect.equalTo true),
+        (fn _ => isosceles [4.0, 4.0, 3.0] |> Expect.truthy),
 
       test "first and last sides are equal"
-        (fn _ => isosceles [4.0, 3.0, 4.0] |> Expect.equalTo true),
+        (fn _ => isosceles [4.0, 3.0, 4.0] |> Expect.truthy),
 
       test "equilateral triangles are also isosceles"
-        (fn _ => isosceles [4.0, 4.0, 4.0] |> Expect.equalTo true),
+        (fn _ => isosceles [4.0, 4.0, 4.0] |> Expect.truthy),
 
       test "no sides are equal"
-        (fn _ => isosceles [2.0, 3.0, 4.0] |> Expect.equalTo false),
+        (fn _ => isosceles [2.0, 3.0, 4.0] |> Expect.falsy),
 
       test "first triangle inequality violation"
-        (fn _ => isosceles [1.0, 1.0, 3.0] |> Expect.equalTo false),
+        (fn _ => isosceles [1.0, 1.0, 3.0] |> Expect.falsy),
 
       test "second triangle inequality violation"
-        (fn _ => isosceles [1.0, 3.0, 1.0] |> Expect.equalTo false),
+        (fn _ => isosceles [1.0, 3.0, 1.0] |> Expect.falsy),
 
       test "third triangle inequality violation"
-        (fn _ => isosceles [3.0, 1.0, 1.0] |> Expect.equalTo false),
+        (fn _ => isosceles [3.0, 1.0, 1.0] |> Expect.falsy),
 
       test "sides may be floats"
-        (fn _ => isosceles [0.5, 0.4, 0.5] |> Expect.equalTo true)
+        (fn _ => isosceles [0.5, 0.4, 0.5] |> Expect.truthy)
     ],
 
     describe "scalene triangle" [
       test "no sides are equal"
-        (fn _ => scalene [5.0, 4.0, 6.0] |> Expect.equalTo true),
+        (fn _ => scalene [5.0, 4.0, 6.0] |> Expect.truthy),
 
       test "all sides are equal"
-        (fn _ => scalene [4.0, 4.0, 4.0] |> Expect.equalTo false),
+        (fn _ => scalene [4.0, 4.0, 4.0] |> Expect.falsy),
 
       test "first and second sides are equal"
-        (fn _ => scalene [4.0, 4.0, 3.0] |> Expect.equalTo false),
+        (fn _ => scalene [4.0, 4.0, 3.0] |> Expect.falsy),
 
       test "first and third sides are equal"
-        (fn _ => scalene [3.0, 4.0, 3.0] |> Expect.equalTo false),
+        (fn _ => scalene [3.0, 4.0, 3.0] |> Expect.falsy),
 
       test "second and third sides are equal"
-        (fn _ => scalene [4.0, 3.0, 3.0] |> Expect.equalTo false),
+        (fn _ => scalene [4.0, 3.0, 3.0] |> Expect.falsy),
 
       test "may not violate triangle inequality"
-        (fn _ => scalene [7.0, 3.0, 2.0] |> Expect.equalTo false),
+        (fn _ => scalene [7.0, 3.0, 2.0] |> Expect.falsy),
 
       test "sides may be floats"
-        (fn _ => scalene [0.5, 0.4, 0.6] |> Expect.equalTo true)
+        (fn _ => scalene [0.5, 0.4, 0.6] |> Expect.truthy)
     ]
   ]
 

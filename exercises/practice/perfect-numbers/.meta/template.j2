@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{# Only positive integers can be classified, so the result is an option. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+classify {{ case.input.number | sml }} |> Expect.equalTo {{ "NONE" if case is error else "(SOME " ~ case.expected | capitalize ~ ")" }}
+{% endcall %}
+{% endcall %}
