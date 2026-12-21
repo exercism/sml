@@ -1,0 +1,16 @@
+{% import "macros.j2" as m with context %}
+{# A matrix with one row per line. #}
+{% macro matrix(rows) %}
+[{{ rows | map("sml") | join(",\n ") }}]
+{%- endmacro %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val matrix = {{ matrix(case.input.matrix) | indent(15) }}
+
+  val expected = {{ matrix(case.expected) | indent(17) }}
+in
+  {{ m.check(case, "tick matrix", "expected") }}
+end
+{% endcall %}
+{% endcall %}

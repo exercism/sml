@@ -1,0 +1,10 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% set counts = case.expected %}
+{% if case is error %}
+{{ m.expect(case, "nucleotideCounts " ~ case.input.strand | sml) }}
+{% else %}
+{{ m.expect(case, "nucleotideCounts " ~ case.input.strand | sml,
+            "{a = %d, c = %d, g = %d, t = %d}" | format(counts.A, counts.C, counts.G, counts.T)) }}
+{% endif %}
+{% endcall %}

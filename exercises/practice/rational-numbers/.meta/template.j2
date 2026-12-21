@@ -1,0 +1,18 @@
+{% import "macros.j2" as m with context %}
+{# `div` is an SML infix operator, so the exercise calls it `divide`. #}
+{% set functions = {"div": "divide"} %}
+{% call(case) m.suite() %}
+{% set f = functions[case.property] | default(case.property) %}
+{% set input = case.input %}
+{% if f == "expreal" %}
+{% call m.test(case) %}
+expreal ({{ input.x | sml }}, {{ input.r | sml_tuple }}) |> Expect.nearTo 1e~6 {{ case.expected | sml }}
+{% endcall %}
+{% elif f == "exprational" %}
+{{ m.expect(case, "exprational (" ~ input.r | sml_tuple ~ ", " ~ input.n | sml ~ ")", case.expected | sml_tuple) }}
+{% elif input.r is defined %}
+{{ m.expect(case, f ~ " " ~ input.r | sml_tuple, case.expected | sml_tuple) }}
+{% else %}
+{{ m.expect(case, f ~ " (" ~ input.r1 | sml_tuple ~ ", " ~ input.r2 | sml_tuple ~ ")", case.expected | sml_tuple) }}
+{% endif %}
+{% endcall %}

@@ -1,5 +1,3 @@
-(* version 1.0.0 *)
-
 use "testlib.sml";
 use "binary-search-tree.sml";
 
@@ -19,8 +17,8 @@ val testsuite =
       test "smaller number at left node"
         (fn _ => let
           val expected = Node (4,
-                                 Node (2, Empty, Empty),
-                                 Empty)
+              Node (2, Empty, Empty),
+              Empty)
         in
           fromList Int.compare [4, 2] |> Expect.equalTo expected
         end),
@@ -28,8 +26,8 @@ val testsuite =
       test "same number at left node"
         (fn _ => let
           val expected = Node (4,
-                                 Node (4, Empty, Empty),
-                                 Empty)
+              Node (4, Empty, Empty),
+              Empty)
         in
           fromList Int.compare [4, 4] |> Expect.equalTo expected
         end),
@@ -37,8 +35,8 @@ val testsuite =
       test "greater number at right node"
         (fn _ => let
           val expected = Node (4,
-                                 Empty,
-                                 Node (5, Empty, Empty))
+              Empty,
+              Node (5, Empty, Empty))
         in
           fromList Int.compare [4, 5] |> Expect.equalTo expected
         end)
@@ -47,12 +45,12 @@ val testsuite =
     test "can create complex tree"
       (fn _ => let
         val expected = Node (4,
-                               Node (2,
-                                       Node (1, Empty, Empty),
-                                       Node (3, Empty, Empty)),
-                               Node (6,
-                                       Node (5, Empty, Empty),
-                                       Node (7, Empty, Empty)))
+            Node (2,
+              Node (1, Empty, Empty),
+              Node (3, Empty, Empty)),
+            Node (6,
+              Node (5, Empty, Empty),
+              Node (7, Empty, Empty)))
       in
         fromList Int.compare [4, 2, 6, 1, 3, 5, 7] |> Expect.equalTo expected
       end),
@@ -97,12 +95,12 @@ val testsuite =
     test "can build string tree"
       (fn _ => let
         val expected = Node ("elegantly",
-                                         Node ("can",
-                                                     Node ("all",
-                                                                 Empty,
-                                                                 Node ("bees", Empty, Empty)),
-                                                     Node ("dance", Empty, Empty)),
-                                         Empty)
+            Node ("can",
+              Node ("all",
+                Empty,
+                Node ("bees", Empty, Empty)),
+              Node ("dance", Empty, Empty)),
+            Empty)
       in
         fromList String.compare ["elegantly", "can", "all", "dance", "bees"] |> Expect.equalTo expected
       end),

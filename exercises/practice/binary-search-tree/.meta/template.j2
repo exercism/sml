@@ -1,0 +1,40 @@
+{% import "macros.j2" as m with context %}
+{#
+  The canonical data gives its numbers as strings, which become ints here.
+  The additional cases hold words, which stay strings.
+#}
+{% macro item(v) %}
+{{ v if v | int(none) is not none else v | sml }}
+{%- endmacro %}
+{% macro items(vs) %}
+[{% for v in vs %}{{ item(v) }}{{ ", " if not loop.last }}{% endfor %}]
+{%- endmacro %}
+{# A canonical tree {"data", "left", "right"}, with null for an empty tree, as a value of the exercise's tree datatype. #}
+{% macro tree(t) %}
+{% if t is none %}
+Empty
+{%- elif t.left is none and t.right is none %}
+Node ({{ item(t.data) }}, Empty, Empty)
+{%- else %}
+Node ({{ item(t.data) }},
+  {{ tree(t.left) | indent(2) }},
+  {{ tree(t.right) | indent(2) }})
+{%- endif %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{% set compare = "Int.compare" if case.input.treeData[0] | int(none) is not none else "String.compare" %}
+{% set bst = "fromList " ~ compare ~ " " ~ items(case.input.treeData) %}
+{% call m.test(case) %}
+let
+{% if case.property == "data" %}
+  val expected = {{ tree(case.expected) | indent(4) }}
+in
+  {{ m.check(case, bst, "expected") }}
+{% else %}
+  val expected = {{ items(case.expected) }}
+in
+  {{ m.check(case, "sortedData (" ~ bst ~ ")", "expected") }}
+{% endif %}
+end
+{% endcall %}
+{% endcall %}

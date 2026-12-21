@@ -1,0 +1,38 @@
+[
+  {
+    "description": "can build string tree",
+    "property": "data",
+    "input": {
+      "treeData": ["elegantly", "can", "all", "dance", "bees"]
+    },
+    "expected": {
+      "data": "elegantly",
+      "left": {
+        "data": "can",
+        "left": {
+          "data": "all",
+          "left": null,
+          "right": {
+            "data": "bees",
+            "left": null,
+            "right": null
+          }
+        },
+        "right": {
+          "data": "dance",
+          "left": null,
+          "right": null
+        }
+      },
+      "right": null
+    }
+  },
+  {
+    "description": "can sort strings",
+    "property": "sortedData",
+    "input": {
+      "treeData": ["every", "ace", "fleet", "brings", "down", "chaos"]
+    },
+    "expected": ["ace", "brings", "chaos", "down", "every", "fleet"]
+  }
+]

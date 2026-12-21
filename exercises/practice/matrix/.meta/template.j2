@@ -1,0 +1,4 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{{ m.expect(case, case.property ~ " " ~ [case.input.string, case.input.index] | sml_tuple) }}
+{% endcall %}

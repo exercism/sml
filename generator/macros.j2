@@ -1,0 +1,79 @@
+{#
+  Shared macros for exercise templates. Import them at the top of a
+  .meta/template.j2 with:
+
+      {% import "macros.j2" as m with context %}
+
+  Blank lines are tidied afterwards, so spacing in a template needn't be
+  exact.
+#}
+
+{#
+  {% call(case) m.suite() %}...one test...{% endcall %}: the whole test
+  file. The body is rendered once per case and must produce one test,
+  usually with m.expect or m.test. The groups of the canonical data become
+  nested `describe` lists; indentation and the commas between list items
+  are added here.
+#}
+{% macro suite() %}
+use "testlib.sml";
+use "{{ slug }}.sml";
+
+infixr |>
+fun x |> f = f x
+
+val testsuite =
+  describe {{ slug | sml_str }} [
+    {{ tests(tree, caller) | indent(4) }}
+  ]
+
+val _ = Test.run testsuite
+{% endmacro %}
+
+{# The tests and groups of `nodes`, as the items of an SML list. #}
+{% macro tests(nodes, one_test) %}
+{% for node in nodes %}
+{% if node.cases is defined %}
+describe {{ node.description | sml_str }} [
+  {{ tests(node.cases, one_test) | indent(2) }}
+]
+{%- else %}
+{{ one_test(node) | trim }}
+{%- endif %}
+{{ ",\n\n" if not loop.last }}
+{%- endfor %}
+{% endmacro %}
+
+{#
+  {% call m.test(case) %}...expression...{% endcall %}: a test named after
+  the case's description. The body is an SML expression that yields an
+  expectation, written from the left margin; a `let ... in ... end` may
+  span several lines.
+#}
+{% macro test(case) %}
+test {{ case.description | sml_str }}
+  (fn _ => {{ caller() | trim | indent(2) }})
+{% endmacro %}
+
+{#
+  check(case, actual, expected=case.expected | sml): the expectation that
+  `actual` equals `expected` (truthy or falsy for a boolean); or, for an
+  error case, that evaluating `actual` raises Fail with the case's error
+  message. For use inside m.test.
+#}
+{% macro check(case, actual, expected=none) %}
+{% if case is error %}
+(fn _ => {{ actual }}) |> Expect.error (Fail {{ case.error | sml_str }})
+{%- elif expected is none and case.expected is boolean %}
+{{ actual }} |> Expect.{{ "truthy" if case.expected else "falsy" }}
+{%- else %}
+{{ actual }} |> Expect.equalTo {{ case.expected | sml if expected is none else expected }}
+{%- endif %}
+{% endmacro %}
+
+{# expect(case, actual, expected): a test that is just m.check. #}
+{% macro expect(case, actual, expected=none) %}
+{% call test(case) %}
+{{ check(case, actual, expected) }}
+{% endcall %}
+{% endmacro %}

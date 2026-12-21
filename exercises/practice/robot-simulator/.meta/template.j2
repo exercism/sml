@@ -1,0 +1,15 @@
+{% import "macros.j2" as m with context %}
+{# A canonical robot {"position": {"x", "y"}, "direction"} as the exercise's record. #}
+{% macro robot(r) %}
+{position = {{ [r.position.x, r.position.y] | sml_tuple }}, dir = {{ r.direction | capitalize }}}
+{%- endmacro %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val original = {{ robot(case.input) }}
+  val expected = {{ robot(case.expected) }}
+in
+  {{ m.check(case, "move (original, " ~ case.input.instructions | sml ~ ")", "expected") }}
+end
+{% endcall %}
+{% endcall %}

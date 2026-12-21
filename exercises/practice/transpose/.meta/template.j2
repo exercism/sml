@@ -1,0 +1,21 @@
+{% import "macros.j2" as m with context %}
+{# A list of strings with one string per line. #}
+{% macro strings(lines) %}
+{% if lines %}
+[
+  {{ lines | map("sml") | join(",\n") | indent(2) }}
+]
+{%- else %}
+[]
+{%- endif %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val lines = {{ strings(case.input.lines) | indent(2) }}
+  val expected = {{ strings(case.expected) | indent(2) }}
+in
+  {{ m.check(case, "transpose lines", "expected") }}
+end
+{% endcall %}
+{% endcall %}

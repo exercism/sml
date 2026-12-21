@@ -1,0 +1,11 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val expected =
+    {{ case.expected | sml_text | indent(4) }}
+in
+  {{ m.check(case, "recite " ~ [case.input.startBottles, case.input.takeDown] | sml_tuple, "expected") }}
+end
+{% endcall %}
+{% endcall %}

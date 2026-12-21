@@ -1,5 +1,3 @@
-(* version 1.0.0 *)
-
 use "testlib.sml";
 use "rail-fence-cipher.sml";
 

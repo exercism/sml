@@ -1,0 +1,16 @@
+{% import "macros.j2" as m with context %}
+{# Saddle points are expected in order of row, then column. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val matrix = {{ case.input.matrix | sml }}
+  val expected = [
+{%- for point in case.expected | sort(attribute="row,column") -%}
+    {row = {{ point.row }}, column = {{ point.column }}}{{ ", " if not loop.last }}
+{%- endfor -%}
+  ]
+in
+  {{ m.check(case, "saddlePoints matrix", "expected") }}
+end
+{% endcall %}
+{% endcall %}

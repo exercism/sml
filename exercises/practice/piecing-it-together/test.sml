@@ -1,5 +1,3 @@
-(* version 1.0.0 *)
-
 use "testlib.sml";
 use "piecing-it-together.sml";
 
@@ -29,7 +27,7 @@ val testsuite =
         jigsawData puzzle |> Expect.equalTo {pieces = 400, border = 76, inside = 324, rows = 20, columns = 20, aspectRatio = (1, 1), format = Square}
       end),
 
-    test "1500 pieces landscape puzzle with 30 rows and 1.6 aspect ratio"
+    test "1500 pieces landscape puzzle with 30 rows and 5:3 aspect ratio"
       (fn _ => let
         val puzzle = {pieces = NONE, border = NONE, inside = NONE, rows = SOME (30), columns = NONE, aspectRatio = SOME ((5, 3)), format = NONE}
       in

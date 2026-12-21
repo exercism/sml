@@ -1,0 +1,13 @@
+{% import "macros.j2" as m with context %}
+{# A "consistency" case encodes and then decodes the string. #}
+{% set functions = {"encode": "encode", "decode": "decode", "consistency": "(decode o encode)"} %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val phrase = {{ case.input.string | sml }}
+  val expect = {{ case.expected | sml }}
+in
+  {{ m.check(case, functions[case.property] ~ " phrase", "expect") }}
+end
+{% endcall %}
+{% endcall %}

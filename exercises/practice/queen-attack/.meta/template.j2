@@ -1,0 +1,11 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% if case.property == "create" %}
+{% set queen = "create " ~ [case.input.queen.position.row, case.input.queen.position.column] | sml_tuple %}
+{{ m.expect(case, queen, "(" ~ queen ~ ")") }}
+{% else %}
+{% set white = case.input.white_queen.position %}
+{% set black = case.input.black_queen.position %}
+{{ m.expect(case, "canAttack (create " ~ [white.row, white.column] | sml_tuple ~ ") (create " ~ [black.row, black.column] | sml_tuple ~ ")") }}
+{% endif %}
+{% endcall %}

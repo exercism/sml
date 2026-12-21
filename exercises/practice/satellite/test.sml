@@ -1,5 +1,3 @@
-(* version 1.0.0 *)
-
 use "testlib.sml";
 use "satellite.sml";
 
@@ -31,10 +29,10 @@ val testsuite =
         val preorder = ["a", "i", "x", "f", "r"]
         val inorder = ["i", "a", "f", "x", "r"]
         val expected = Node ("a",
-                                 Node ("i", Empty, Empty),
-                                 Node ("x",
-                                           Node ("f", Empty, Empty),
-                                           Node ("r", Empty, Empty)))
+            Node ("i", Empty, Empty),
+            Node ("x",
+              Node ("f", Empty, Empty),
+              Node ("r", Empty, Empty)))
       in
         treeFromTraversals (preorder, inorder) |> Expect.equalTo expected
       end),
@@ -68,12 +66,12 @@ val testsuite =
         val preorder = ["a", "b", "c", "d"]
         val inorder = ["d", "c", "b", "a"]
         val expected = Node ("a",
-                                 Node ("b",
-                                           Node ("c",
-                                                     Node ("d", Empty, Empty),
-                                                     Empty),
-                                           Empty),
-                                 Empty)
+            Node ("b",
+              Node ("c",
+                Node ("d", Empty, Empty),
+                Empty),
+              Empty),
+            Empty)
       in
         treeFromTraversals (preorder, inorder) |> Expect.equalTo expected
       end),
@@ -83,12 +81,12 @@ val testsuite =
         val preorder = ["a", "b", "c", "d"]
         val inorder = ["a", "b", "c", "d"]
         val expected = Node ("a",
-                                 Empty,
-                                 Node ("b",
-                                           Empty,
-                                           Node ("c",
-                                                     Empty,
-                                                     Node ("d", Empty, Empty))))
+            Empty,
+            Node ("b",
+              Empty,
+              Node ("c",
+                Empty,
+                Node ("d", Empty, Empty))))
       in
         treeFromTraversals (preorder, inorder) |> Expect.equalTo expected
       end),
@@ -98,16 +96,16 @@ val testsuite =
         val preorder = ["a", "b", "d", "g", "h", "c", "e", "f", "i"]
         val inorder = ["g", "d", "h", "b", "a", "e", "c", "i", "f"]
         val expected = Node ("a",
-                                 Node ("b",
-                                           Node ("d",
-                                                     Node ("g", Empty, Empty),
-                                                     Node ("h", Empty, Empty)),
-                                           Empty),
-                                 Node ("c",
-                                           Node ("e", Empty, Empty),
-                                           Node ("f",
-                                                     Node ("i", Empty, Empty),
-                                                     Empty)))
+            Node ("b",
+              Node ("d",
+                Node ("g", Empty, Empty),
+                Node ("h", Empty, Empty)),
+              Empty),
+            Node ("c",
+              Node ("e", Empty, Empty),
+              Node ("f",
+                Node ("i", Empty, Empty),
+                Empty)))
       in
         treeFromTraversals (preorder, inorder) |> Expect.equalTo expected
       end)

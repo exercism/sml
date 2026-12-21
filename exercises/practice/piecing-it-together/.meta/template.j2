@@ -1,0 +1,43 @@
+{% import "macros.j2" as m with context %}
+{% set formats = {"landscape": "Landscape", "portrait": "Portrait", "square": "Square"} %}
+{# An aspect ratio such as 1.6 as a (columns, rows) pair in lowest terms: (8, 5). #}
+{% macro ratio(x) %}
+{% for rows in range(1, 100) if (x * rows - (x * rows) | round) | abs < 1e-9 %}
+{% if loop.first %}({{ (x * rows) | round | int }}, {{ rows }}){% endif %}
+{% endfor %}
+{% endmacro %}
+{# One field of a puzzle, as SML: a number, an aspect ratio or a format. #}
+{% macro field(name, value) %}
+{% if name == "aspectRatio" %}
+{{ ratio(value) }}
+{%- elif name == "format" %}
+{{ formats[value] }}
+{%- else %}
+{{ value | sml }}
+{%- endif %}
+{% endmacro %}
+{% set names = ["pieces", "border", "inside", "rows", "columns", "aspectRatio", "format"] %}
+{# The input is partial, so each of its fields is an option. #}
+{% macro partial(puzzle) %}
+{
+{%- for name in names %}
+{{ name }} = {{ "SOME (" ~ field(name, puzzle[name]) ~ ")" if name in puzzle else "NONE" }}{{ ", " if not loop.last }}
+{%- endfor %}
+}
+{%- endmacro %}
+{% macro complete(puzzle) %}
+{
+{%- for name in names %}
+{{ name }} = {{ field(name, puzzle[name]) }}{{ ", " if not loop.last }}
+{%- endfor %}
+}
+{%- endmacro %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val puzzle = {{ partial(case.input) }}
+in
+  {{ m.check(case, "jigsawData puzzle", none if case is error else complete(case.expected)) }}
+end
+{% endcall %}
+{% endcall %}

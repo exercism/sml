@@ -1,0 +1,11 @@
+{% import "macros.j2" as m with context %}
+{# A question that cannot be answered gives NONE, whatever the canonical error. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val question = {{ case.input.question | sml }}
+in
+  answer question |> Expect.equalTo {{ "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" }}
+end
+{% endcall %}
+{% endcall %}

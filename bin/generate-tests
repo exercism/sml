@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Generate practice exercise test files from problem-specifications.
+
+For every practice exercise with a `.meta/template.j2`, this reads the
+exercise's canonical-data.json, keeps the cases that `.meta/tests.toml`
+includes, appends any track-specific cases from
+`.meta/additional-test-cases.json`, and renders the template to the
+exercise's test file (as named in `.meta/config.json`).
+
+The shared macros and the SML literal filters are documented in
+generator/README.md.
+
+Usage:
+    bin/generate-tests                  generate every exercise with a template
+    bin/generate-tests leap hamming     generate the named exercises
+    bin/generate-tests --check          fail if any test file is out of date
+
+problem-specifications is read, without any network access, from
+--spec-path, from $PROBLEM_SPECIFICATIONS, or from configlet's cache
+(`bin/configlet info -o -v d` shows where that is; any `bin/configlet sync`
+run fills it).
+"""
+
+import argparse
+import difflib
+import json
+import os
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+try:
+    import jinja2
+except ModuleNotFoundError:
+    sys.exit("bin/generate-tests needs Jinja2: pip install -r generator/requirements.txt")
+
+TRACK = Path(__file__).resolve().parent.parent
+PRACTICE = TRACK / "exercises" / "practice"
+GENERATOR = TRACK / "generator"
+
+
+class GeneratorError(Exception):
+    pass
+
+
+# --------------------------------------------------------------------------
+# Locating and reading the data
+
+
+def find_problem_specifications(explicit):
+    candidates = []
+    if explicit:
+        candidates.append(Path(explicit))
+    if os.environ.get("PROBLEM_SPECIFICATIONS"):
+        candidates.append(Path(os.environ["PROBLEM_SPECIFICATIONS"]))
+    cache = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
+    candidates.append(Path(cache) / "exercism" / "configlet" / "problem-specifications")
+    for path in candidates:
+        if (path / "exercises").is_dir():
+            return path
+    raise GeneratorError(
+        "could not find problem-specifications; run `bin/fetch-configlet && "
+        "bin/configlet sync` to populate configlet's cache, or pass --spec-path"
+    )
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def select(nodes, include):
+    """Copy a tree of canonical cases, keeping the cases that `include`
+    accepts and the groups that still contain one. A group is a node with
+    `cases`; anything else is a case."""
+    out = []
+    for node in nodes:
+        node = dict(node)
+        if "cases" in node:
+            node["cases"] = select(node["cases"], include)
+            if node["cases"]:
+                out.append(node)
+        elif include(node):
+            for key in ("description", "property", "input", "expected"):
+                if key not in node:
+                    raise GeneratorError(f"case {node.get('description')!r} has no {key!r}")
+            expected = node["expected"]
+            node["is_error"] = isinstance(expected, dict) and "error" in expected
+            node["error"] = expected["error"] if node["is_error"] else None
+            out.append(node)
+    return out
+
+
+def load_tree(specs, exercise):
+    """The exercise's cases, nested in groups as in the canonical data."""
+    slug = exercise.name
+    canonical_path = specs / "exercises" / slug / "canonical-data.json"
+    additional_path = exercise / ".meta" / "additional-test-cases.json"
+    tests_path = exercise / ".meta" / "tests.toml"
+
+    if not canonical_path.exists() and not additional_path.exists():
+        raise GeneratorError(
+            f"no canonical data at {canonical_path} and no {additional_path.name}"
+        )
+
+    tree = []
+    if canonical_path.exists():
+        if not tests_path.exists():
+            raise GeneratorError(f"{tests_path} is missing; run bin/configlet sync --tests")
+        with open(tests_path, "rb") as handle:
+            tests = tomllib.load(handle)
+        unknown = []
+
+        def include(case):
+            if case["uuid"] not in tests:
+                unknown.append(case["uuid"])
+                return False
+            return tests[case["uuid"]].get("include", True)
+
+        tree += select(read_json(canonical_path)["cases"], include)
+        if unknown:
+            print(
+                f"  {slug}: {len(unknown)} canonical case(s) not in tests.toml; "
+                f"run bin/configlet sync --tests --exercise {slug}",
+                file=sys.stderr,
+            )
+
+    if additional_path.exists():
+        tree += select(read_json(additional_path), lambda case: True)
+    return tree
+
+
+def count_cases(tree):
+    return sum(count_cases(n["cases"]) if "cases" in n else 1 for n in tree)
+
+
+# --------------------------------------------------------------------------
+# Filters: JSON values to SML source
+
+
+def sml_str(value):
+    """An SML string literal."""
+    if not isinstance(value, str):
+        raise GeneratorError(f"sml_str needs a string, got {value!r}")
+    escapes = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t", "\r": "\\r"}
+    out = []
+    for ch in value:
+        if ch in escapes:
+            out.append(escapes[ch])
+        elif ord(ch) < 0x20 or ord(ch) == 0x7F:
+            out.append(f"\\{ord(ch):03d}")
+        else:
+            out.append(ch)
+    return '"' + "".join(out) + '"'
+
+
+def sml(value):
+    """A JSON value as an SML literal: booleans, numbers (negatives with
+    `~`), strings, and lists of these. null and objects have no one SML
+    form, so a template spells those out itself."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value).replace("-", "~")
+    if isinstance(value, str):
+        return sml_str(value)
+    if isinstance(value, list):
+        return "[" + ", ".join(sml(v) for v in value) + "]"
+    raise GeneratorError(f"no SML literal for {value!r}")
+
+
+def sml_tuple(values):
+    """A JSON list as an SML tuple: [1, 2] to (1, 2)."""
+    if not isinstance(values, list):
+        raise GeneratorError(f"sml_tuple needs a list, got {values!r}")
+    return "(" + ", ".join(sml(v) for v in values) + ")"
+
+
+def sml_text(lines):
+    """A list of lines as one SML string of newline-separated lines,
+    written with a line of source for each line of text."""
+    if not isinstance(lines, list):
+        raise GeneratorError(f"sml_text needs a list, got {lines!r}")
+    return '"' + "\\n\\\n\\".join(sml_str(line)[1:-1] for line in lines) + '"'
+
+
+def camel(name):
+    """`some-name`, `some_name` or `some name` to `someName`."""
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", name) if w]
+    if not words:
+        return ""
+    return words[0][0].lower() + words[0][1:] + "".join(w[0].upper() + w[1:] for w in words[1:])
+
+
+# --------------------------------------------------------------------------
+# Rendering
+
+
+def environment(exercise):
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader([exercise / ".meta", GENERATOR]),
+        trim_blocks=True,
+        lstrip_blocks=True,
+        keep_trailing_newline=True,
+        undefined=jinja2.StrictUndefined,
+    )
+    for f in (sml, sml_str, sml_tuple, sml_text, camel):
+        env.filters[f.__name__] = f
+    env.tests["error"] = lambda case: case["is_error"]
+    return env
+
+
+def tidy(text):
+    """Strip trailing whitespace and collapse runs of blank lines, so that
+    templates can be written for readability rather than exact spacing."""
+    text = "\n".join(line.rstrip() for line in text.strip("\n").splitlines())
+    return re.sub(r"\n{3,}", "\n\n", text) + "\n"
+
+
+def render(specs, exercise):
+    config = read_json(exercise / ".meta" / "config.json")
+    tree = load_tree(specs, exercise)
+    template = environment(exercise).get_template("template.j2")
+    test_file = exercise / config["files"]["test"][0]
+    text = tidy(template.render(slug=exercise.name, tree=tree))
+    return test_file, text, count_cases(tree)
+
+
+def exercises_to_generate(names):
+    if not names:
+        return sorted(p.parent.parent for p in PRACTICE.glob("*/.meta/template.j2"))
+    out = []
+    for name in names:
+        path = PRACTICE / Path(name).name
+        if not (path / ".meta" / "template.j2").exists():
+            raise GeneratorError(f"{path.relative_to(TRACK)}/.meta/template.j2 does not exist")
+        out.append(path)
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("exercises", nargs="*", help="exercise slugs (default: all with a template)")
+    parser.add_argument("--check", action="store_true",
+                        help="report test files that differ from what would be generated")
+    parser.add_argument("-p", "--spec-path", help="path to a problem-specifications clone")
+    args = parser.parse_args()
+
+    try:
+        specs = find_problem_specifications(args.spec_path)
+        exercises = exercises_to_generate(args.exercises)
+    except GeneratorError as error:
+        sys.exit(f"bin/generate-tests: {error}")
+
+    failed = False
+    for exercise in exercises:
+        slug = exercise.name
+        try:
+            test_file, text, count = render(specs, exercise)
+        except (GeneratorError, jinja2.TemplateError) as error:
+            print(f"  {slug}: {type(error).__name__}: {error}", file=sys.stderr)
+            failed = True
+            continue
+        old = test_file.read_text(encoding="utf-8") if test_file.exists() else ""
+        rel = test_file.relative_to(TRACK)
+        if args.check:
+            if old != text:
+                failed = True
+                print(f"  {slug}: {rel} is out of date", file=sys.stderr)
+                sys.stderr.writelines(difflib.unified_diff(
+                    old.splitlines(True), text.splitlines(True),
+                    f"{rel} (current)", f"{rel} (generated)"))
+        elif old != text:
+            test_file.write_text(text, encoding="utf-8")
+            print(f"  {slug}: wrote {rel} ({count} cases)")
+        else:
+            print(f"  {slug}: up to date ({count} cases)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

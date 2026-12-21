@@ -107,6 +107,10 @@ option). In those cases you will have to create the files manually.
 not the case right after execution of `bin/generate`. As a workaround you should move the file
 manually and update the path in `.meta/config.json` accordingly.
 
+**Test templates:** `bin/generate-tests {{ slug }}` writes `test.sml` from the canonical data and a
+short template, `.meta/template.j2`, and can rewrite it whenever the canonical data changes. Prefer
+it to `bin/generate --test-only` for new exercises. See [generator/README.md](generator/README.md).
+
 ### Provide a solution in `example.sml`
 
 The most creative part is to write a valid solution `example.sml` which passes the test-suite. To
