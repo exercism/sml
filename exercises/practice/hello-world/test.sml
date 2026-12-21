@@ -1,7 +1,5 @@
-(* version 1.0.0 *)
-
-use "hello-world.sml";
 use "testlib.sml";
+use "hello-world.sml";
 
 infixr |>
 fun x |> f = f x

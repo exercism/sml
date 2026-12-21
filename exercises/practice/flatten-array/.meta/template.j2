@@ -1,0 +1,31 @@
+{% import "macros.j2" as m with context %}
+{#
+  A nested array as a value of the exercise's datatype: Empty, Elem or List.
+  A list with several items, one of them a list, is written with an item
+  per line and indented, so that the structure of the input is visible.
+#}
+{% macro nested(value) %}
+{% if value is none %}
+Empty
+{%- elif value is number %}
+Elem {{ value | sml }}
+{%- elif value | length > 1 and value | select("sequence") | list %}
+List [
+{% for item in value %}
+  {{ nested(item) | indent(2) }}{{ "," if not loop.last }}
+{% endfor %}
+]
+{%- else %}
+List [{% for item in value %}{{ nested(item) }}{{ ", " if not loop.last }}{% endfor %}]
+{%- endif %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{% set case = dict(case, description=case.description | replace("array", "list") | replace("null", "Empty")) %}
+{% call m.test(case) %}
+let
+  val nested = {{ nested(case.input.array) | indent(2) }}
+in
+  {{ m.check(case, "flatten nested") }}
+end
+{% endcall %}
+{% endcall %}

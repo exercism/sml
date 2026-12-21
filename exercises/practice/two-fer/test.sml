@@ -1,5 +1,3 @@
-(* version 1.1.0 *)
-
 use "testlib.sml";
 use "two-fer.sml";
 
@@ -9,7 +7,7 @@ fun x |> f = f x
 val testsuite =
   describe "two-fer" [
     test "no name given"
-      (fn _ => name (NONE) |> Expect.equalTo "One for you, one for me."),
+      (fn _ => name NONE |> Expect.equalTo "One for you, one for me."),
 
     test "a name given"
       (fn _ => name (SOME "Alice") |> Expect.equalTo "One for Alice, one for me."),

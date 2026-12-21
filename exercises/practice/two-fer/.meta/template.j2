@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% set who = "NONE" if case.input.name is none else "(SOME " ~ case.input.name | sml ~ ")" %}
+{{ m.expect(case, "name " ~ who) }}
+{% endcall %}

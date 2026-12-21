@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{# There is no zeroth prime, so the result is an option. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+nthPrime {{ case.input.number | sml }} |> Expect.equalTo {{ "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" }}
+{% endcall %}
+{% endcall %}

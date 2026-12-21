@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{# The sides are reals, so whole numbers are written as 2.0. #}
+{% call(case) m.suite() %}
+{{ m.expect(case, case.property ~ " " ~ case.input.sides | map("float") | list | sml) }}
+{% endcall %}

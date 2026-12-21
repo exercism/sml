@@ -1,0 +1,8 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{# input["items"], as input.items is the dictionary's method. #}
+{% set items %}
+[{% for item in case.input["items"] %}{weight = {{ item.weight | sml }}, value = {{ item.value | sml }}}{{ ", " if not loop.last }}{% endfor %}]
+{% endset %}
+{{ m.expect(case, "maximumValue (" ~ items | trim ~ ", " ~ case.input.maximumWeight | sml ~ ")") }}
+{% endcall %}

@@ -1,0 +1,8 @@
+{% import "macros.j2" as m with context %}
+{# Only positive numbers have a step count, so the result is an option. #}
+{% call(case) m.suite() %}
+{% set expected = "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" %}
+{% call m.test(case) %}
+collatz {{ case.input.number | sml }} |> Expect.equalTo {{ expected }}
+{% endcall %}
+{% endcall %}

@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{# An invalid number gives NONE, whatever the canonical error. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+clean {{ case.input.phrase | sml }} |> Expect.equalTo {{ "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" }}
+{% endcall %}
+{% endcall %}

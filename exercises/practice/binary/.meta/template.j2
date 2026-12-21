@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% set expected = "NONE" if case.expected is none else "(SOME " ~ case.expected | sml ~ ")" %}
+{{ m.expect(case, "decimal " ~ case.input.binary | sml, expected) }}
+{% endcall %}

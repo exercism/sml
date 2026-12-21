@@ -1,0 +1,13 @@
+{% import "macros.j2" as m with context %}
+{# The expected rows are written one per line, so that the diamond is visible. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val expected = [
+    {{ case.expected | map("sml") | join(",\n") | indent(4) }}
+  ]
+in
+  {{ m.check(case, "rows " ~ case.input.letter | sml, "expected") }}
+end
+{% endcall %}
+{% endcall %}
