@@ -1,0 +1,15 @@
+{% import "macros.j2" as m with context %}
+{# The puzzle with each letter replaced by its digit in the canonical solution. #}
+{% macro solved(case) %}
+{% for letter in case.input.puzzle %}{{ case.expected.get(letter, letter) }}{% endfor %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{% set actual = "solve " ~ case.input.puzzle | sml %}
+{% if case.expected is none %}
+{% call m.test(case) %}
+(fn _ => {{ actual }}) |> Expect.error (Fail "no solution")
+{% endcall %}
+{% else %}
+{{ m.expect(case, actual, solved(case) | trim | sml) }}
+{% endif %}
+{% endcall %}

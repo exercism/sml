@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{# The expected value is a constructor of the exercise's resident datatype. #}
+{% call(case) m.suite() %}
+{{ m.expect(case, case.property ~ " ()", case.expected) }}
+{% endcall %}

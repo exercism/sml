@@ -1,0 +1,4 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{{ m.expect(case, "find (Array.fromList " ~ case.input.array | sml ~ ", " ~ case.input.value | sml ~ ")") }}
+{% endcall %}

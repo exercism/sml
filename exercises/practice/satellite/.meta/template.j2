@@ -1,0 +1,26 @@
+{% import "macros.j2" as m with context %}
+{# A canonical tree {"v", "l", "r"}, with {} for an empty tree, as a value of the exercise's tree datatype. #}
+{% macro tree(t) %}
+{% if not t %}
+Empty
+{%- elif not t.l and not t.r %}
+Node ({{ t.v | sml }}, Empty, Empty)
+{%- else %}
+Node ({{ t.v | sml }},
+  {{ tree(t.l) | indent(2) }},
+  {{ tree(t.r) | indent(2) }})
+{%- endif %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val preorder = {{ case.input.preorder | sml }}
+  val inorder = {{ case.input.inorder | sml }}
+{% if case is not error %}
+  val expected = {{ tree(case.expected) | indent(4) }}
+{% endif %}
+in
+  {{ m.check(case, "treeFromTraversals (preorder, inorder)", "expected") }}
+end
+{% endcall %}
+{% endcall %}

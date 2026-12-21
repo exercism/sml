@@ -1,0 +1,19 @@
+{% import "macros.j2" as m with context %}
+{# The canonical predicates are pseudocode; these are their SML equivalents. #}
+{% set predicates = {
+  "fn(x) -> true": "(fn x => true)",
+  "fn(x) -> false": "(fn x => false)",
+  "fn(x) -> x % 2 == 1": "(fn x => x mod 2 = 1)",
+  "fn(x) -> x % 2 == 0": "(fn x => x mod 2 = 0)",
+  "fn(x) -> starts_with(x, 'z')": '(String.isPrefix "z")',
+  "fn(x) -> contains(x, 5)": "(List.exists (fn x => x = 5))",
+} %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val l = {{ case.input.list | sml }}
+in
+  {{ m.check(case, case.property ~ " " ~ predicates[case.input.predicate] ~ " l") }}
+end
+{% endcall %}
+{% endcall %}

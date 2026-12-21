@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% set cage = case.input.cage %}
+{{ m.expect(case, "combinations {sum = " ~ cage.sum | sml ~ ", size = " ~ cage.size | sml ~ ", exclude = " ~ cage.exclude | sml ~ "}") }}
+{% endcall %}

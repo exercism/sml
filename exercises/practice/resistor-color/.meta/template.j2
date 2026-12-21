@@ -1,0 +1,14 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% if case.property == "colorCode" %}
+{{ m.expect(case, "colorCode " ~ case.input.color | sml) }}
+{% else %}
+{% call m.test(case) %}
+let
+  val expected = {{ case.expected | sml }}
+in
+  {{ m.check(case, "colors", "expected") }}
+end
+{% endcall %}
+{% endif %}
+{% endcall %}

@@ -1,0 +1,9 @@
+{% import "macros.j2" as m with context %}
+{# The counts are too large for an int, so they are returned as strings. #}
+{% call(case) m.suite() %}
+{% if case.property == "square" %}
+{{ m.expect(case, "square " ~ case.input.square | sml, case.expected | string | sml) }}
+{% else %}
+{{ m.expect(case, "total ()", case.expected | string | sml) }}
+{% endif %}
+{% endcall %}

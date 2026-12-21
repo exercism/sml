@@ -1,0 +1,11 @@
+{% import "macros.j2" as m with context %}
+{% macro result(expected) %}
+{% if expected.get("value") is none %}
+NONE
+{%- else %}
+(SOME {value = {{ expected.value }}, factors = [{{ expected.factors | map("sml_tuple") | join(", ") }}]})
+{%- endif %}
+{% endmacro %}
+{% call(case) m.suite() %}
+{{ m.expect(case, case.property ~ " " ~ [case.input.min, case.input.max] | sml_tuple, result(case.expected)) }}
+{% endcall %}

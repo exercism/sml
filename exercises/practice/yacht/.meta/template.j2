@@ -1,0 +1,6 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{# A category such as "four of a kind" is the constructor FourOfAKind. #}
+{% set category = case.input.category | title | replace(" ", "") %}
+{{ m.expect(case, "score (" ~ case.input.dice | sml ~ ", " ~ category ~ ")") }}
+{% endcall %}

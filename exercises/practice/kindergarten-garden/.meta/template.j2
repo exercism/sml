@@ -1,0 +1,12 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val diagram = {{ case.input.diagram | sml }}
+  val student = {{ case.input.student | sml }}
+  val expected = {{ case.expected | sml }}
+in
+  {{ m.check(case, "plants diagram student", "expected") }}
+end
+{% endcall %}
+{% endcall %}

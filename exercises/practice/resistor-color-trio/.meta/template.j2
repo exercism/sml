@@ -1,0 +1,4 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{{ m.expect(case, "label " ~ case.input.colors | sml, (case.expected.value ~ " " ~ case.expected.unit) | sml) }}
+{% endcall %}

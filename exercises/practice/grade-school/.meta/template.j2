@@ -1,0 +1,24 @@
+{% import "macros.j2" as m with context %}
+{#
+  Every case adds its students to a new school. An "add" case expects the
+  results of the additions; the others ignore them and query the school.
+#}
+{% call(case) m.suite() %}
+{% set students = case.input.students %}
+{% call m.test(case) %}
+let
+  val school = GradeSchool.newSchool ()
+{% for name, grade in students %}
+  val {{ "ok" ~ loop.index0 if case.property == "add" else "_" }} = GradeSchool.add (school, {{ name | sml }}, {{ grade | sml }})
+{% endfor %}
+in
+{% if case.property == "add" %}
+  [{% for _ in students %}ok{{ loop.index0 }}{{ ", " if not loop.last }}{% endfor %}] |> Expect.equalTo {{ case.expected | sml }}
+{% elif case.property == "roster" %}
+  {{ m.check(case, "GradeSchool.roster school") }}
+{% else %}
+  {{ m.check(case, "GradeSchool.grade (school, " ~ case.input.desiredGrade | sml ~ ")") }}
+{% endif %}
+end
+{% endcall %}
+{% endcall %}

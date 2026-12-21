@@ -1,0 +1,30 @@
+{% import "macros.j2" as m with context %}
+{% set states = {"ready": "Ready", "running": "Running", "stopped": "Stopped"} %}
+{% set queries = {"state": "getState", "currentLap": "currentLap", "total": "total", "previousLaps": "previousLaps"} %}
+{#
+  A case is a list of commands. The last is a query, or an update that is
+  expected to fail, and gives the test its expectation. Earlier queries
+  are left out, as a test yields a single expectation.
+#}
+{% call(case) m.suite() %}
+{% set last = case.input.commands | last %}
+{% call m.test(case) %}
+let
+{% for step in case.input.commands[:-1] if step.command not in queries %}
+{% if step.command == "new" %}
+  val sw = newStopwatch ()
+{% elif step.command == "advanceTime" %}
+  val sw = advanceTime (sw, {{ step.by | sml }})
+{% else %}
+  val sw = {{ step.command }} sw
+{% endif %}
+{% endfor %}
+in
+{% if last.command in queries %}
+  {{ queries[last.command] }} sw |> Expect.equalTo {{ states[last.expected] if last.command == "state" else last.expected | sml }}
+{% else %}
+  (fn _ => {{ last.command }} sw) |> Expect.error (Fail {{ last.expected.error | sml_str }})
+{% endif %}
+end
+{% endcall %}
+{% endcall %}

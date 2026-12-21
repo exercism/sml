@@ -1,0 +1,11 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+let
+  val listOne = {{ case.input.listOne | sml }}
+  val listTwo = {{ case.input.listTwo | sml }}
+in
+  {{ m.check(case, "sublist (listOne, listTwo)", case.expected | capitalize) }}
+end
+{% endcall %}
+{% endcall %}

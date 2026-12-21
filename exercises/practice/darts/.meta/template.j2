@@ -1,0 +1,5 @@
+{% import "macros.j2" as m with context %}
+{# The coordinates are reals, so 0 is written as 0.0. #}
+{% call(case) m.suite() %}
+{{ m.expect(case, "score " ~ [case.input.x | float, case.input.y | float] | sml_tuple) }}
+{% endcall %}
