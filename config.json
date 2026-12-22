@@ -778,6 +778,14 @@
         "difficulty": 6
       },
       {
+        "slug": "change",
+        "name": "Change",
+        "uuid": "b29f8f51-fcd2-4bd3-be90-086e9f02c779",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "palindrome-products",
         "name": "Palindrome Products",
         "uuid": "95b2f13e-e59f-477c-905a-8cfa652607b3",
