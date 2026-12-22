@@ -27,10 +27,9 @@ fun rebase (inBase, outBase, digits) = let
 in
   if inBase < 2
     orelse outBase < 2
-    orelse (List.length digits) = 0
-    orelse (List.length digits) = (List.length (List.filter (fn x => x = 0) digits))
   then NONE
   else case fromBase inBase digits of
-    SOME v => SOME (toBase outBase v)
+    SOME 0 => SOME [0]
+  | SOME v => SOME (toBase outBase v)
   | NONE   => NONE
 end

@@ -1,7 +1,5 @@
-(* version 2.3.0 *)
-
-use "all-your-base.sml";
 use "testlib.sml";
+use "all-your-base.sml";
 
 infixr |>
 fun x |> f = f x
@@ -33,19 +31,19 @@ val testsuite =
       (fn _ => rebase (97, 73, [3, 46, 60]) |> Expect.equalTo (SOME [6, 10, 45])),
 
     test "empty list"
-      (fn _ => rebase (2, 10, []) |> Expect.equalTo NONE),
+      (fn _ => rebase (2, 10, []) |> Expect.equalTo (SOME [0])),
 
     test "single zero"
-      (fn _ => rebase (10, 2, [0]) |> Expect.equalTo NONE),
+      (fn _ => rebase (10, 2, [0]) |> Expect.equalTo (SOME [0])),
 
     test "multiple zeros"
-      (fn _ => rebase (10, 2, [0, 0, 0]) |> Expect.equalTo NONE),
+      (fn _ => rebase (10, 2, [0, 0, 0]) |> Expect.equalTo (SOME [0])),
 
     test "leading zeros"
       (fn _ => rebase (7, 10, [0, 6, 0]) |> Expect.equalTo (SOME [4, 2])),
 
     test "input base is one"
-      (fn _ => rebase (1, 10, []) |> Expect.equalTo NONE),
+      (fn _ => rebase (1, 10, [0]) |> Expect.equalTo NONE),
 
     test "input base is zero"
       (fn _ => rebase (0, 10, []) |> Expect.equalTo NONE),

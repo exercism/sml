@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{# The expected ages are rounded to two places, so they are compared with a relative tolerance of 1%. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+age_on {{ case.input.planet }} {{ case.input.seconds | sml }} |> Expect.nearTo 0.01 {{ case.expected | sml }}
+{% endcall %}
+{% endcall %}

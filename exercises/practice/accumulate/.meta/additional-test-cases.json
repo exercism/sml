@@ -1,0 +1,11 @@
+[
+  {
+    "description": "accumulate identity",
+    "property": "accumulate",
+    "input": {
+      "list": [1, 2, 3],
+      "accumulator": "(x) => x"
+    },
+    "expected": [1, 2, 3]
+  }
+]

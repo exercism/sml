@@ -1,0 +1,9 @@
+{% import "macros.j2" as m with context %}
+{# An allergen such as "eggs" is the constructor Eggs. #}
+{% call(case) m.suite() %}
+{% if case.property == "allergicTo" %}
+{{ m.expect(case, "allergicTo " ~ case.input.score | sml ~ " " ~ case.input.item | capitalize) }}
+{% else %}
+{{ m.expect(case, "allergies " ~ case.input.score | sml, "[" ~ case.expected | map("capitalize") | join(", ") ~ "]") }}
+{% endif %}
+{% endcall %}

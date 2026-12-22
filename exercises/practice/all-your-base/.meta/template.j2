@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{% set expected = "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" %}
+{% call m.test(case) %}
+rebase ({{ case.input.inputBase | sml }}, {{ case.input.outputBase | sml }}, {{ case.input.digits | sml }}) |> Expect.equalTo {{ expected }}
+{% endcall %}
+{% endcall %}
