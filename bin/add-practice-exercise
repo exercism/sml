@@ -74,17 +74,13 @@ exercise_dir="exercises/practice/${slug}"
 files=$(jq -r --arg dir "${exercise_dir}" '.files | to_entries | map({key: .key, value: (.value | map("'"'"'" + $dir + "/" + . + "'"'"'") | join(" and "))}) | from_entries' "${exercise_dir}/.meta/config.json")
 cp lib/testlib.sml "${exercise_dir}/testlib.sml"
 
-cat > "${exercise_dir}/.meta/template.j2" << 'TEMPLATE'
-{% import "macros.j2" as m with context %}
-{% call(case) m.suite() %}
-{{ m.expect(case, "TODO " ~ case.input.TODO | sml) }}
-{% endcall %}
-TEMPLATE
+specs=$(./bin/configlet info --offline --verbosity detailed | sed -n "s/^Using cached 'problem-specifications' dir: //p")
+./bin/.generate-stub "${slug}" "${specs}"
 
 cat << NEXT_STEPS
 
 Your next steps are:
-- Write the test template in '${exercise_dir}/.meta/template.j2' (see 'generator/README.md')
+- Review the draft test template in '${exercise_dir}/.meta/template.j2' (see 'generator/README.md')
 - Create the test suite by running 'bin/generate-tests ${slug}'
 - Review the test suite in $(jq -r '.test' <<< "${files}")
   - The tests are based on the canonical data at 'https://github.com/exercism/problem-specifications/blob/main/exercises/${slug}/canonical-data.json'

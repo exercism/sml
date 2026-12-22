@@ -89,27 +89,21 @@ exercises/practice/flatten-array/
     └── tests.toml             # specifies which tests from `problem-specifications` are implemented
 ```
 
-The easiest way to autogenerate the boilerplate is to execute [configlet
-sync](https://exercism.org/docs/building/configlet/sync) in combination with the track specific tool
-`bin/generate`. The former is responsible for required files with "generic" content, and the latter
-for required files with sml-specific content
+The easiest way to create the folder is the track-specific tool `bin/add-practice-exercise`:
 
 ```shell
-$ bin/configlet sync -yu --tests include --docs --filepaths --metadata -e {{ slug }}
-$ bin/generate {{ slug }}
+$ bin/add-practice-exercise {{ slug }}
 ```
 
-**Note on `bin/generate`:** You need Python 3.5+. It may fail with some exercises. Reasons:
-`canonical-data.json` does not exist, or type mismatch (in these situation you can use `--force`
-option). In those cases you will have to create the files manually.
+It runs [configlet create][configlet-create], copies `testlib.sml`, and writes a first draft of the stub, of `example.sml`, and of the test template `.meta/template.j2`.
+The drafts are inferred from the canonical data, so review the types; for some exercises you will have to write these files manually.
+You need Python 3.
 
-**IMPORTANT:** Currently the test-framework expects `example.sml` to be inside `.meta/`, which is
-not the case right after execution of `bin/generate`. As a workaround you should move the file
-manually and update the path in `.meta/config.json` accordingly.
+**Test templates:** `bin/generate-tests {{ slug }}` writes `test.sml` from the canonical data and the template, and can rewrite it whenever the canonical data changes.
+See [generator/README.md][generator-readme].
 
-**Test templates:** `bin/generate-tests {{ slug }}` writes `test.sml` from the canonical data and a
-short template, `.meta/template.j2`, and can rewrite it whenever the canonical data changes. Prefer
-it to `bin/generate --test-only` for new exercises. See [generator/README.md](generator/README.md).
+[configlet-create]: https://exercism.org/docs/building/configlet/create
+[generator-readme]: generator/README.md
 
 ### Provide a solution in `example.sml`
 
