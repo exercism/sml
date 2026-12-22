@@ -1,0 +1,45 @@
+[
+  {
+    "description": "the functions work with lists of any type",
+    "cases": [
+      {
+        "description": "filter a list of strings",
+        "property": "filter",
+        "input": {
+          "list": ["a", "bc", "def"],
+          "function": "(s) -> length of s > 1"
+        },
+        "expected": ["bc", "def"]
+      },
+      {
+        "description": "map numbers to strings",
+        "property": "map",
+        "input": {
+          "list": [1, 2, 3],
+          "function": "(x) -> x as a string"
+        },
+        "expected": ["1", "2", "3"]
+      },
+      {
+        "description": "foldl can build a list",
+        "property": "foldl",
+        "input": {
+          "list": [1, 2, 3],
+          "initial": [],
+          "function": "(acc, el) -> el prepended to acc"
+        },
+        "expected": [3, 2, 1]
+      },
+      {
+        "description": "foldr can build a string",
+        "property": "foldr",
+        "input": {
+          "list": [1, 2, 3],
+          "initial": "",
+          "function": "(el, acc) -> acc followed by el as a string"
+        },
+        "expected": "321"
+      }
+    ]
+  }
+]

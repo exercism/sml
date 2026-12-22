@@ -1,0 +1,30 @@
+{% import "macros.j2" as m with context %}
+{# The canonical functions are pseudocode; these are their SML equivalents. #}
+{% set functions = {
+  "(x) -> x modulo 2 == 1": "fn x => x mod 2 = 1",
+  "(x) -> x + 1": "fn x => x + 1",
+  "(acc, el) -> el * acc": "fn (acc, el) => el * acc",
+  "(acc, el) -> el + acc": "fn (acc, el) => el + acc",
+  "(x, y) -> x / y": "fn (x, y) => x div y",
+  "(s) -> length of s > 1": "fn s => size s > 1",
+  "(x) -> x as a string": "Int.toString",
+  "(acc, el) -> el prepended to acc": "fn (acc, el) => el :: acc",
+  "(el, acc) -> acc followed by el as a string": "fn (el, acc) => acc ^ Int.toString el",
+} %}
+{% call(case) m.suite() %}
+{% set input = case.input %}
+{% if case.property == "append" %}
+{{ m.expect(case, "append (" ~ input.list1 | sml ~ ", " ~ input.list2 | sml ~ ")") }}
+{% elif case.property == "concat" %}
+{{ m.expect(case, "concat " ~ input.lists | sml) }}
+{% elif case.property in ["filter", "map"] %}
+{{ m.expect(case, case.property ~ " (" ~ functions[input.function] ~ ", " ~ input.list | sml ~ ")") }}
+{% elif case.property == "foldl" %}
+{{ m.expect(case, "foldl (" ~ functions[input.function] ~ ", " ~ input.initial | sml ~ ", " ~ input.list | sml ~ ")") }}
+{% elif case.property == "foldr" %}
+{# foldr gives its function the element first, then the accumulator. #}
+{{ m.expect(case, "foldr (" ~ functions[input.function] | replace("fn (acc, el)", "fn (el, acc)") ~ ", " ~ input.initial | sml ~ ", " ~ input.list | sml ~ ")") }}
+{% else %}
+{{ m.expect(case, case.property ~ " " ~ input.list | sml) }}
+{% endif %}
+{% endcall %}

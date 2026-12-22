@@ -4,5 +4,5 @@ fun sum (factors: int list, limit: int): int = let
   fun any f [] = false
     | any f (x::xs) = f x orelse any f xs
 in
-  sum' (List.filter (fn x => (any (fn f => x mod f = 0) factors)) numbers)
+  sum' (List.filter (fn x => (any (fn f => f <> 0 andalso x mod f = 0) factors)) numbers)
 end

@@ -1,0 +1,32 @@
+[
+  {
+    "description": "correctly handles invalid input (RNA instead of DNA)",
+    "property": "toRna",
+    "input": {
+      "dna": "U"
+    },
+    "expected": {
+      "error": "invalid DNA"
+    }
+  },
+  {
+    "description": "correctly handles completely invalid DNA input",
+    "property": "toRna",
+    "input": {
+      "dna": "XXX"
+    },
+    "expected": {
+      "error": "invalid DNA"
+    }
+  },
+  {
+    "description": "correctly handles partially invalid DNA input",
+    "property": "toRna",
+    "input": {
+      "dna": "ACGTXXXCTTAA"
+    },
+    "expected": {
+      "error": "invalid DNA"
+    }
+  }
+]

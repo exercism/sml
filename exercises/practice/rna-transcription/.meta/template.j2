@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{# Invalid DNA (the track-specific cases) gives NONE, so the result is an option. #}
+{% call(case) m.suite() %}
+{% call m.test(case) %}
+toRna {{ case.input.dna | sml }} |> Expect.equalTo {{ "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" }}
+{% endcall %}
+{% endcall %}
