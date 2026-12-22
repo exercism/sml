@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Write a first draft of a new practice exercise's SML files.
+
+From the exercise's canonical-data.json, this infers the name, argument
+names and types of each function, and writes
+
+- the stub and the example solution (named in `.meta/config.json`), each a
+  function that raises Fail, and
+- `.meta/template.j2`, the test template that bin/generate-tests renders.
+
+A file that already has content is left alone. All three are drafts: review
+the types, and adjust the template as described in generator/README.md.
+
+bin/add-practice-exercise runs this, passing the problem-specifications
+directory of configlet's cache (`bin/configlet info -o -v d` shows it).
+
+Usage:
+    bin/.generate-stub <slug> <problem-specifications directory>
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+TRACK = Path(__file__).resolve().parent.parent
+
+TODO_TEMPLATE = '{{ m.expect(case, "TODO " ~ case.input.TODO | sml) }}'
+
+
+class InferenceError(Exception):
+    pass
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def camelize(s):
+    return re.sub(r"[-_](\w)", lambda x: x.group(1).upper(), s)
+
+
+def is_error(value):
+    return isinstance(value, dict) and "error" in value
+
+
+def sml_type(value):
+    """The SML type of a JSON value. None is 'option', to be unified later."""
+    if value is None:
+        return "option"
+    if isinstance(value, list):
+        types = {sml_type(v) for v in value if v != []}
+        if not types:
+            return "'a list"
+        return f"{unify(types)} list"
+    if isinstance(value, dict):
+        fields = ", ".join(f"{key}: {sml_type(value[key])}" for key in sorted(value))
+        return "{%s}" % fields
+    types = {bool: "bool", int: "int", float: "real", str: "string"}
+    return types[type(value)]
+
+
+def unify(types):
+    """One type for a set of types: 'int' and 'option' make 'int option'."""
+    types = set(types)
+    if len(types) > 1:
+        types.discard("'a list")  # an empty list fits any list type
+    if types == {"int", "real"}:
+        return "real"
+    if len(types) == 2 and "option" in types:
+        types.remove("option")
+        return f"{types.pop()} option"
+    if len(types) == 1:
+        return types.pop()
+    raise InferenceError(f"cannot unify the types {sorted(types)}")
+
+
+def leaves(cases):
+    for case in cases:
+        if "cases" in case:
+            yield from leaves(case["cases"])
+        else:
+            yield case
+
+
+def signatures(data):
+    """For each property, in canonical order: its argument names and types,
+    and its result type. Error cases say nothing about the result type."""
+    functions = {}
+    for case in leaves(data["cases"]):
+        function = functions.setdefault(case["property"], {"args": {}, "output": set()})
+        for name, value in case["input"].items():
+            types = function["args"].setdefault(name, set())
+            # An empty or null argument says little about its type.
+            if value not in (None, [], ""):
+                types.add(sml_type(value))
+        if not is_error(case["expected"]) and case["expected"] != []:
+            function["output"].add(sml_type(case["expected"]))
+
+    for name, function in functions.items():
+        try:
+            function["args"] = {arg: unify(types) for arg, types in function["args"].items()}
+            function["output"] = unify(function["output"])
+        except InferenceError as error:
+            raise InferenceError(f"{name}: {error}")
+    return functions
+
+
+def stub(functions):
+    return "\n\n".join(
+        "fun {0} ({1}): {2} =\n  raise Fail \"'{0}' is not implemented\"\n".format(
+            camelize(name),
+            ", ".join(f"{camelize(arg)}: {type_}" for arg, type_ in function["args"].items()),
+            function["output"],
+        )
+        for name, function in functions.items()
+    )
+
+
+def call(name, function):
+    """The Jinja2 expression for a call of the function with a case's input."""
+
+    def argument(arg):
+        # `case.input.items` would be the dict's method, not the input.
+        plain = arg.isidentifier() and not hasattr(dict, arg)
+        return f"case.input.{arg}" if plain else f'case.input["{arg}"]'
+
+    args = [argument(arg) for arg in function["args"]]
+    if not args:
+        return f'"{camelize(name)} ()"'
+    if len(args) == 1:
+        return f'"{camelize(name)} " ~ {args[0]} | sml'
+    return f'"{camelize(name)} " ~ [{", ".join(args)}] | sml_tuple'
+
+
+def template(functions):
+    expects = {
+        name: "{{ m.expect(case, %s) }}" % call(name, function)
+        for name, function in functions.items()
+    }
+    if not expects:
+        body = [TODO_TEMPLATE]
+    elif len(expects) == 1:
+        body = list(expects.values())
+    else:
+        body = []
+        for index, (name, expect) in enumerate(expects.items()):
+            body.append('{%% %s case.property == "%s" %%}' % ("elif" if index else "if", name))
+            body.append(expect)
+        body.append("{% endif %}")
+    lines = ['{% import "macros.j2" as m with context %}', "{% call(case) m.suite() %}"]
+    return "\n".join(lines + body + ["{% endcall %}"]) + "\n"
+
+
+def write_draft(path, content):
+    if path.exists() and path.read_text(encoding="utf-8").strip():
+        print(f"  kept {path.relative_to(TRACK)}")
+    else:
+        path.write_text(content, encoding="utf-8")
+        print(f"  wrote {path.relative_to(TRACK)}")
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__.strip())
+    slug, specs = sys.argv[1:]
+    exercise = TRACK / "exercises" / "practice" / slug
+    files = read_json(exercise / ".meta" / "config.json")["files"]
+
+    canonical = Path(specs) / "exercises" / slug / "canonical-data.json"
+    functions = {}
+    if not canonical.exists():
+        print(f"  {slug}: no canonical data; write the stub and the template by hand")
+    else:
+        try:
+            functions = signatures(read_json(canonical))
+        except InferenceError as error:
+            print(f"  {slug}: {error}; write the stub and the template by hand")
+
+    if functions:
+        for name in files["solution"] + files["example"]:
+            write_draft(exercise / name, stub(functions))
+    write_draft(exercise / ".meta" / "template.j2", template(functions))
+
+
+if __name__ == "__main__":
+    main()
