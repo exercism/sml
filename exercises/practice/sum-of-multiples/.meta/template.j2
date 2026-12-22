@@ -1,0 +1,4 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{{ m.expect(case, "sum (" ~ case.input.factors | sml ~ ", " ~ case.input.limit | sml ~ ")") }}
+{% endcall %}

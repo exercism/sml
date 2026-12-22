@@ -1,0 +1,11 @@
+[
+  {
+    "description": "same nucleotides in different positions",
+    "property": "distance",
+    "input": {
+      "strand1": "TAG",
+      "strand2": "GAT"
+    },
+    "expected": 2
+  }
+]

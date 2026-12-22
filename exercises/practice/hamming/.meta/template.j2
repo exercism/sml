@@ -1,0 +1,8 @@
+{% import "macros.j2" as m with context %}
+{# Strands of different lengths have no distance, so the result is an option. #}
+{% call(case) m.suite() %}
+{% set expected = "NONE" if case is error else "(SOME " ~ case.expected | sml ~ ")" %}
+{% call m.test(case) %}
+distance {{ [case.input.strand1, case.input.strand2] | sml_tuple }} |> Expect.equalTo {{ expected }}
+{% endcall %}
+{% endcall %}

@@ -1,5 +1,3 @@
-(* version 1.0.0 *)
-
 use "testlib.sml";
 use "protein-translation.sml";
 
@@ -89,10 +87,7 @@ val testsuite =
     test "Sequence of two non-STOP codons does not translate to a STOP codon"
       (fn _ => proteins "AUGAUG" |> Expect.equalTo ["Methionine", "Methionine"]),
 
-    test "Non-existing codon can't translate"
-      (fn _ => (fn _ => proteins "AAA") |> Expect.error (Fail "Invalid codon")),
-
-    test "Unknown amino acids, not part of a codon, can't translate"
+    test "Unknown nucleotides, not part of a codon, can't translate"
       (fn _ => (fn _ => proteins "XYZ") |> Expect.error (Fail "Invalid codon")),
 
     test "Incomplete RNA sequence can't translate"
