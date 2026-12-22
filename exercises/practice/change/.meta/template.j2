@@ -1,0 +1,4 @@
+{% import "macros.j2" as m with context %}
+{% call(case) m.suite() %}
+{{ m.expect(case, "findFewestCoins " ~ [case.input.coins, case.input.target] | sml_tuple) }}
+{% endcall %}
