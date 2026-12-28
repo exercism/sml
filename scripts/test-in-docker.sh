@@ -24,7 +24,7 @@ for slug in $all_slugs; do
   # their solution.
   cp /solution/.meta/example.sml /solution/${slug}.sml
   bin/run.sh ${slug} /solution /solution > /dev/null
-  solution_pattern=$(cat /solution/results.json | jq -r tostring | grep "{\"version\":1,\"status\":\"pass\"")
+  solution_pattern=$(jq -r 'select(.status == "pass") | .status' /solution/results.json)
 
   errors=""
 
